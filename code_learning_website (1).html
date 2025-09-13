@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeLearn - Interactive Programming Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border: 1px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            min-height: 70vh;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .lesson-list {
+            list-style: none;
+        }
+
+        .lesson-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: rgba(102, 126, 234, 0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .lesson-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-left-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .lesson-item.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-left-color: #764ba2;
+        }
+
+        .content-area {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .lesson-header {
+            margin-bottom: 25px;
+        }
+
+        .lesson-title {
+            color: #667eea;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .lesson-description {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .code-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .code-editor, .output-panel {
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            min-height: 300px;
+        }
+
+        .code-editor {
+            color: #d4d4d4;
+            font-size: 14px;
+            border: none;
+            outline: none;
+            resize: none;
+            background: #1e1e1e;
+            width: 100%;
+        }
+
+        .output-panel {
+            color: #4CAF50;
+            font-size: 14px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .panel-header {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            align-items: center;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+            width: 30%;
+        }
+
+        .hint-panel {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid #FFC107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .hint-panel.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .achievement {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .achievement.show {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .code-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <h1>💻 CodeLearn</h1>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="showProfile()">Profile</button>
+                    <button class="btn btn-primary" onclick="resetProgress()">Reset Progress</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <h3>📚 Lessons</h3>
+                <ul class="lesson-list">
+                    <li class="lesson-item active" onclick="loadLesson(0)">
+                        <strong>Variables & Data Types</strong>
+                        <div style="font-size: 0.9em; color: #666;">Learn the basics</div>
+                    </li>
+                    <li class="lesson-item" onclick="loadLesson(1)">
+                        <strong>Control Structures</strong>
+                        <div style="font-size: 0.9em; color: #666;">If statements & loops</div>
+                    </li>
+                    <li class="lesson-item" onclick="loadLesson(2)">
+                        <strong>Functions</strong>
+                        <div style="font-size: 0.9em; color: #666;">Reusable code blocks</div>
+                    </li>
+                    <li class="lesson-item" onclick="loadLesson(3)">
+                        <strong>Arrays & Objects</strong>
+                        <div style="font-size: 0.9em; color: #666;">Data structures</div>
+                    </li>
+                    <li class="lesson-item" onclick="loadLesson(4)">
+                        <strong>DOM Manipulation</strong>
+                        <div style="font-size: 0.9em; color: #666;">Interactive web pages</div>
+                    </li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                <div class="lesson-header">
+                    <h2 class="lesson-title" id="lessonTitle">Variables & Data Types</h2>
+                    <p class="lesson-description" id="lessonDescription">
+                        Learn how to store and work with different types of data in JavaScript.
+                    </p>
+                </div>
+
+                <div class="code-container">
+                    <div>
+                        <div class="panel-header">✏️ Code Editor</div>
+                        <textarea class="code-editor" id="codeEditor" placeholder="// Write your code here...">// Try declaring some variables
+let name = "Your Name";
+let age = 25;
+let isStudent = true;
+
+console.log("Name:", name);
+console.log("Age:", age);
+console.log("Is Student:", isStudent);</textarea>
+                    </div>
+                    <div>
+                        <div class="panel-header">📤 Output</div>
+                        <div class="output-panel" id="output">Click 'Run Code' to see the output here...</div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="runCode()">▶️ Run Code</button>
+                    <button class="btn btn-secondary" onclick="showHint()">💡 Hint</button>
+                    <button class="btn btn-secondary" onclick="nextLesson()">Next Lesson ➡️</button>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <div class="hint-panel" id="hintPanel">
+                    <strong>💡 Hint:</strong> <span id="hintText">Try changing the values of the variables and see how the output changes!</span>
+                </div>
+
+                <div class="achievement" id="achievement">
+                    🎉 Great job! You've completed this lesson!
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const lessons = [
+            {
+                title: "Variables & Data Types",
+                description: "Learn how to store and work with different types of data in JavaScript.",
+                code: `// Try declaring some variables
+let name = "Your Name";
+let age = 25;
+let isStudent = true;
+
+console.log("Name:", name);
+console.log("Age:", age);
+console.log("Is Student:", isStudent);`,
+                hint: "Try changing the values of the variables and see how the output changes!"
+            },
+            {
+                title: "Control Structures",
+                description: "Learn how to make decisions in your code using if statements and loops.",
+                code: `// Try different conditions
+let score = 85;
+
+if (score >= 90) {
+    console.log("Grade: A");
+} else if (score >= 80) {
+    console.log("Grade: B");
+} else if (score >= 70) {
+    console.log("Grade: C");
+} else {
+    console.log("Grade: F");
+}
+
+// Try a loop
+for (let i = 1; i <= 5; i++) {
+    console.log("Count:", i);
+}`,
+                hint: "Try changing the score value to see different grades, or modify the loop range!"
+            },
+            {
+                title: "Functions",
+                description: "Learn how to create reusable code blocks with functions.",
+                code: `// Create a function
+function greet(name, age) {
+    return \`Hello, \${name}! You are \${age} years old.\`;
+}
+
+// Call the function
+let message = greet("Alice", 30);
+console.log(message);
+
+// Try an arrow function
+const multiply = (a, b) => a * b;
+console.log("5 × 3 =", multiply(5, 3));`,
+                hint: "Try creating your own function and calling it with different parameters!"
+            },
+            {
+                title: "Arrays & Objects",
+                description: "Learn how to work with collections of data using arrays and objects.",
+                code: `// Working with arrays
+let fruits = ["apple", "banana", "orange"];
+console.log("Fruits:", fruits);
+console.log("First fruit:", fruits[0]);
+
+fruits.push("grape");
+console.log("After adding grape:", fruits);
+
+// Working with objects
+let person = {
+    name: "John",
+    age: 28,
+    city: "New York"
+};
+
+console.log("Person:", person);
+console.log("Person's name:", person.name);`,
+                hint: "Try adding more items to the array or more properties to the object!"
+            },
+            {
+                title: "DOM Manipulation",
+                description: "Learn how to interact with HTML elements using JavaScript.",
+                code: `// This lesson shows DOM concepts
+// In a real webpage, you could do:
+
+// Change text content
+// document.getElementById('demo').textContent = 'Hello World!';
+
+// Add event listeners
+// document.querySelector('button').addEventListener('click', function() {
+//     alert('Button clicked!');
+// });
+
+// For this demo, let's simulate DOM operations
+console.log("Simulating DOM operations:");
+console.log("1. Found element with ID 'demo'");
+console.log("2. Changed text content");
+console.log("3. Added click event listener");
+console.log("DOM manipulation complete!");`,
+                hint: "In a real webpage, you would use these methods to make your page interactive!"
+            }
+        ];
+
+        let currentLesson = 0;
+        let completedLessons = new Set();
+
+        function loadLesson(index) {
+            currentLesson = index;
+            const lesson = lessons[index];
+            
+            document.getElementById('lessonTitle').textContent = lesson.title;
+            document.getElementById('lessonDescription').textContent = lesson.description;
+            document.getElementById('codeEditor').value = lesson.code;
+            document.getElementById('hintText').textContent = lesson.hint;
+            
+            // Update active lesson in sidebar
+            document.querySelectorAll('.lesson-item').forEach((item, i) => {
+                item.classList.toggle('active', i === index);
+            });
+            
+            // Clear output and hide panels
+            document.getElementById('output').textContent = "Click 'Run Code' to see the output here...";
+            document.getElementById('hintPanel').classList.remove('show');
+            document.getElementById('achievement').classList.remove('show');
+            
+            updateProgress();
+        }
+
+        function runCode() {
+            const code = document.getElementById('codeEditor').value;
+            const output = document.getElementById('output');
+            
+            // Clear previous output
+            output.textContent = '';
+            
+            // Capture console.log output
+            const originalLog = console.log;
+            const logs = [];
+            
+            console.log = (...args) => {
+                logs.push(args.join(' '));
+            };
+            
+            try {
+                // Execute the code
+                eval(code);
+                
+                // Display output
+                if (logs.length > 0) {
+                    output.textContent = logs.join('\n');
+                    output.style.color = '#4CAF50';
+                } else {
+                    output.textContent = 'Code executed successfully (no output)';
+                    output.style.color = '#4CAF50';
+                }
+                
+                // Mark lesson as completed
+                completedLessons.add(currentLesson);
+                showAchievement();
+                updateProgress();
+                
+            } catch (error) {
+                output.textContent = `Error: ${error.message}`;
+                output.style.color = '#f44336';
+            } finally {
+                // Restore original console.log
+                console.log = originalLog;
+            }
+        }
+
+        function showHint() {
+            document.getElementById('hintPanel').classList.toggle('show');
+        }
+
+        function nextLesson() {
+            if (currentLesson < lessons.length - 1) {
+                loadLesson(currentLesson + 1);
+            } else {
+                alert('🎉 Congratulations! You\'ve completed all lessons!');
+            }
+        }
+
+        function showAchievement() {
+            const achievement = document.getElementById('achievement');
+            achievement.classList.add('show');
+            setTimeout(() => {
+                achievement.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateProgress() {
+            const progress = (completedLessons.size / lessons.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showProfile() {
+            const completed = completedLessons.size;
+            const total = lessons.length;
+            alert(`👤 Your Progress:\n✅ Completed Lessons: ${completed}/${total}\n📊 Progress: ${Math.round((completed/total)*100)}%`);
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset your progress?')) {
+                completedLessons.clear();
+                updateProgress();
+                loadLesson(0);
+            }
+        }
+
+        // Initialize the first lesson
+        loadLesson(0);
+    </script>
+</body>
+</html>
